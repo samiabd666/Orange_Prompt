@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>orange_prompt</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #c2410c 0%, #ea580c 40%, #f97316 70%, #d97706 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .glass-card {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #ffffff;
+            background: rgba(0, 0, 0, 0.7);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-animate {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased text-white">
+
+    <header class="w-full border-b border-white/20 bg-black/40 backdrop-blur-md sticky top-0 z-40 px-4 lg:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="relative w-10 h-10 flex items-center justify-center">
+                    <svg class="w-10 h-10 drop-shadow-md transition-transform hover:scale-105 duration-200" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Orange Fruit Body -->
+                        <circle cx="32" cy="36" r="23" fill="url(#orange-grad)"/>
+                        <circle cx="32" cy="36" r="23" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.3"/>
+                        
+                        <!-- Leaf -->
+                        <path d="M32 16C32 16 39 9 49 11C49 11 49 19 39 21C35 21.8 32 16 32 16Z" fill="#22c55e"/>
+                        <path d="M32 16C36 18 43 17 49 11" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/>
+                        
+                        <!-- Stem -->
+                        <path d="M32 16V11" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                        
+                        <!-- Orange Texture / Highlight -->
+                        <path d="M19 28C21 23 27 19 34 20" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.4"/>
+                        <circle cx="24" cy="40" r="1" fill="#ea580c" opacity="0.6"/>
+                        <circle cx="38" cy="44" r="1" fill="#ea580c" opacity="0.6"/>
+                        <circle cx="30" cy="48" r="1" fill="#ea580c" opacity="0.6"/>
+                        
+                        <!-- Gradient Definition -->
+                        <defs>
+                            <linearGradient id="orange-grad" x1="16" y1="12" x2="48" y2="60" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#fb923c"/>
+                                <stop offset="0.5" stop-color="#f97316"/>
+                                <stop offset="1" stop-color="#ea580c"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-black tracking-tight text-white font-mono">orange_prompt</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 lg:p-6 flex flex-col gap-6">
+
+        <!-- Controls Toolbar -->
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <label for="target-engine" class="text-xs font-bold text-orange-200 uppercase tracking-wider whitespace-nowrap">Engine:</label>
+                <select id="target-engine" class="w-full sm:w-auto input-box rounded-xl px-3 py-2 text-xs font-semibold bg-black text-white cursor-pointer border border-white/20 focus:outline-none">
+                    <optgroup label="Text & Code AI">
+                        <option value="ChatGPT (GPT-4o / O1)">ChatGPT (GPT-4o)</option>
+                        <option value="Claude 3.5 Sonnet">Claude 3.5 Sonnet</option>
+                        <option value="Gemini 1.5 Pro">Gemini 1.5 Pro</option>
+                        <option value="DeepSeek R1">DeepSeek R1</option>
+                        <option value="Perplexity AI">Perplexity AI</option>
+                    </optgroup>
+                    <optgroup label="Image Generators">
+                        <option value="Midjourney v6">Midjourney v6</option>
+                        <option value="FLUX.1 Schnell/Dev">FLUX.1</option>
+                        <option value="DALL-E 3">DALL-E 3</option>
+                        <option value="Stable Diffusion XL">Stable Diffusion XL</option>
+                    </optgroup>
+                    <optgroup label="Video & Audio">
+                        <option value="Sora Video">Sora Video</option>
+                        <option value="Runway Gen-3">Runway Gen-3</option>
+                        <option value="Suno AI v3.5">Suno AI Audio</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <label for="preset-format" class="text-xs font-bold text-orange-200 uppercase tracking-wider whitespace-nowrap">Style Format:</label>
+                <select id="preset-format" class="w-full sm:w-auto input-box rounded-xl px-3 py-2 text-xs font-semibold bg-black text-white cursor-pointer border border-white/20 focus:outline-none">
+                    <option value="standard">Standard Detailed Prompt</option>
+                    <option value="roleplay">Role-Play Expert Persona</option>
+                    <option value="chain">Chain-of-Thought (Step-by-Step)</option>
+                    <option value="markdown">Structured Markdown Specs</option>
+                    <option value="json">JSON Structured Prompt</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Master Editor Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <label for="user-input" class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-orange-400"></i>
+                            Raw Prompt
+                        </label>
+                        <span id="char-count" class="text-xs text-orange-200 font-mono">0 chars</span>
+                    </div>
+
+                    <textarea id="user-input" rows="7" placeholder="Enter your raw prompt here..." class="w-full input-box rounded-xl p-3.5 text-sm font-sans placeholder-orange-200/50 resize-y custom-scrollbar"></textarea>
+
+                    <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button id="mic-btn" onclick="toggleSpeechRecognition()" class="px-3 py-1.5 rounded-lg bg-black hover:bg-neutral-900 border border-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer">
+                                <i id="mic-icon" class="fa-solid fa-microphone text-orange-400"></i>
+                                <span id="mic-text">Voice Input</span>
+                            </button>
+
+                            <label class="px-3 py-1.5 rounded-lg bg-black hover:bg-neutral-900 border border-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer">
+                                <i class="fa-solid fa-paperclip text-orange-400"></i>
+                                <span>Attach File</span>
+                                <input type="file" id="file-input" onchange="handleFileUpload(event)" class="hidden" accept="image/*,.txt,.pdf,.md">
+                            </label>
+                        </div>
+
+                        <span id="upload-status" class="text-xs font-medium text-orange-200 hidden"></span>
+                    </div>
+
+                    <!-- Orange Fruit Interactive Action Button -->
+                    <button id="synthesize-btn" onclick="synthesizeMasterPrompt()" class="w-full mt-2 py-3 px-6 rounded-2xl bg-white hover:bg-orange-50 text-black font-black text-base tracking-wide flex items-center justify-center gap-3 shadow-xl transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer group border-2 border-transparent hover:border-orange-500">
+                        <div class="relative w-9 h-9 flex items-center justify-center transition-transform group-hover:scale-110 duration-200">
+                            <svg class="w-9 h-9 drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="36" r="23" fill="url(#orange-grad-btn)"/>
+                                <circle cx="32" cy="36" r="23" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.3"/>
+                                <path d="M32 16C32 16 39 9 49 11C49 11 49 19 39 21C35 21.8 32 16 32 16Z" fill="#22c55e"/>
+                                <path d="M32 16C36 18 43 17 49 11" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M32 16V11" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M19 28C21 23 27 19 34 20" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.4"/>
+                                <circle cx="24" cy="40" r="1" fill="#ea580c" opacity="0.6"/>
+                                <circle cx="38" cy="44" r="1" fill="#ea580c" opacity="0.6"/>
+                                <circle cx="30" cy="48" r="1" fill="#ea580c" opacity="0.6"/>
+                                <defs>
+                                    <linearGradient id="orange-grad-btn" x1="16" y1="12" x2="48" y2="60" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#fb923c"/>
+                                        <stop offset="0.5" stop-color="#f97316"/>
+                                        <stop offset="1" stop-color="#ea580c"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <span>GENERATE PROMPT</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col">
+                <div class="glass-card rounded-2xl p-5 flex flex-col h-full justify-between gap-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-orange-400"></i>
+                            <h2 class="text-sm font-bold text-white">Master Prompt</h2>
+                        </div>
+                        <button onclick="copyGeneratedPrompt()" class="px-2.5 py-1 rounded-md bg-white text-black hover:bg-orange-100 font-bold text-xs flex items-center gap-1 transition-all cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copy-btn-text">Copy</span>
+                        </button>
+                    </div>
+
+                    <div class="relative flex-grow min-h-[260px] flex flex-col">
+                        <textarea id="output-prompt" readonly class="w-full h-full min-h-[260px] bg-black/80 text-white rounded-xl p-4 font-mono text-xs leading-relaxed border border-white/20 focus:outline-none resize-none custom-scrollbar" placeholder="Your master prompt will be generated here instantly..."></textarea>
+                        
+                        <div id="loading-spinner" class="hidden absolute inset-0 bg-black/90 rounded-xl flex flex-col items-center justify-center gap-3 backdrop-blur-sm z-10">
+                            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-orange-500"></i>
+                            <span class="text-xs font-bold text-white tracking-widest uppercase">Generating Master Prompt...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-orange-400"></i>
+                    Recent Master Prompts
+                </h3>
+                <button onclick="clearHistory()" class="text-xs text-orange-200 hover:text-white transition-all cursor-pointer">
+                    Clear History
+                </button>
+            </div>
+
+            <div id="history-container" class="flex flex-col gap-3 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+                <p id="empty-history-text" class="text-xs text-orange-200/60 italic py-2">No previous prompts in this session yet.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-black text-white px-4 py-3 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3 text-xs font-semibold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-orange-400 text-sm"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <footer class="w-full border-t border-white/10 bg-black/40 py-3.5 text-center text-xs text-orange-200 mt-auto">
+        orange_prompt Studio &copy; 2026.
+    </footer>
+
+    <script>
+        let promptHistory = [];
+        let isRecording = false;
+        let recognition = null;
+
+        window.addEventListener('DOMContentLoaded', function() {
+            try {
+                const saved = localStorage.getItem('orange_prompt_history');
+                if (saved) {
+                    promptHistory = JSON.parse(saved);
+                    renderHistory();
+                }
+            } catch (e) {
+                console.warn("Could not access localStorage for history:", e);
+            }
+
+            const userInput = document.getElementById('user-input');
+            if (userInput) {
+                userInput.addEventListener('input', function() {
+                    document.getElementById('char-count').innerText = this.value.length + " chars";
+                });
+            }
+
+            const engineSelect = document.getElementById('target-engine');
+            if (engineSelect) {
+                engineSelect.addEventListener('change', function() {
+                    const shortName = this.value.split(' ')[0];
+                    const targetLabel = document.getElementById('target-label');
+                    if (targetLabel) targetLabel.innerText = "Engine: " + shortName;
+                });
+            }
+        });
+
+        function synthesizeMasterPrompt() {
+            const rawIdea = document.getElementById('user-input').value.trim();
+            const targetEngine = document.getElementById('target-engine').value;
+            const presetFormat = document.getElementById('preset-format').value;
+
+            if (!rawIdea) {
+                showToast("Please enter a raw prompt first!", "fa-triangle-exclamation");
+                return;
+            }
+
+            const spinner = document.getElementById('loading-spinner');
+            if (spinner) spinner.classList.remove('hidden');
+
+            setTimeout(function() {
+                const generatedPrompt = generateEnhancedPrompt(rawIdea, targetEngine, presetFormat);
+                
+                const outputField = document.getElementById('output-prompt');
+                if (outputField) outputField.value = generatedPrompt;
+                if (spinner) spinner.classList.add('hidden');
+
+                saveToHistory(rawIdea, generatedPrompt, targetEngine);
+                showToast("Master Prompt generated!");
+            }, 300);
+        }
+
+        function parseRawIntent(text) {
+            let cleaned = text.toLowerCase();
+            
+            // Remove conversational filler phrases in English, Bangla/Banglish
+            const fillers = [
+                /\bami ekta\b/g, /\bekta\b/g, /\bkorte chay\b/g, /\bbanate chay\b/g, /\bchayi\b/g,
+                /\bekhn sheta tumi\b/g, /\bsheta\b/g, /\bhbe\g/g, /\bhobe\b/g, /\bmod\b/g, /\bkoro\b/g,
+                /\bi want to\b/g, /\bcan you\b/g, /\bplease\b/g, /\bgenerate a\b/g, /\bcreate a\b/g,
+                /\bmake a\b/g, /\bI need a\b/g, /\bwould like to\b/g
+            ];
+
+            fillers.forEach(function(regex) {
+                cleaned = cleaned.replace(regex, '');
+            });
+
+            // Detect image generation keywords
+            const isImageIntent = /\b(picture|photo|image|chobi|draw|art|illustration|design|aesthetic|background|black and white|b&w|monochrome|portrait)\b/.test(cleaned);
+            // Detect code generation keywords
+            const isCodeIntent = /\b(code|program|script|website|html|css|js|javascript|python|app|api|react|database)\b/.test(cleaned);
+            // Detect audio/video intent
+            const isMediaIntent = /\b(video|animation|movie|sora|runway|song|music|audio|suno|beat|track)\b/.test(cleaned);
+
+            // Extract core attributes
+            let extractedTraits = [];
+            if (/\b(black and white|b&w|monochrome)\b/.test(cleaned)) extractedTraits.push("High-contrast monochrome black & white aesthetic");
+            if (/\b(aesthetic|style|cinematic|moody)\b/.test(cleaned)) extractedTraits.push("Moody, polished artistic visual harmony");
+            if (/\b(dark|shadow|gloomy)\b/.test(cleaned)) extractedTraits.push("Deep shadows and atmospheric lighting");
+            if (/\b(minimal|minimalist|clean)\b/.test(cleaned)) extractedTraits.push("Clean minimalist design");
+
+            // Format refined subject text
+            let refinedSubject = cleaned.trim()
+                .replace(/\s+/g, ' ')
+                .replace(/^(picture|photo|image|art|code|website)\s*/, '');
+
+            if (!refinedSubject || refinedSubject.length < 3) {
+                refinedSubject = "Aesthetic composition with dramatic visual elements";
+            } else {
+                // Capitalize first letter
+                refinedSubject = refinedSubject.charAt(0).toUpperCase() + refinedSubject.slice(1);
+            }
+
+            return {
+                isImage: isImageIntent,
+                isCode: isCodeIntent,
+                isMedia: isMediaIntent,
+                subject: refinedSubject,
+                traits: extractedTraits
+            };
+        }
+
+        function generateEnhancedPrompt(idea, engine, format) {
+            const parsed = parseRawIntent(idea);
+            const isEngineImage = engine.indexOf("Midjourney") !== -1 || engine.indexOf("FLUX") !== -1 || engine.indexOf("DALL-E") !== -1 || engine.indexOf("Stable Diffusion") !== -1;
+            const isEngineVideoAudio = engine.indexOf("Sora") !== -1 || engine.indexOf("Runway") !== -1 || engine.indexOf("Suno") !== -1;
+
+            const isImage = isEngineImage || parsed.isImage;
+            const isVideoAudio = isEngineVideoAudio || parsed.isMedia;
+
+            if (isImage) {
+                const traitsText = parsed.traits.length > 0 ? parsed.traits.join(", ") + ". " : "";
+                return "SUBJECT & CONCEPT:\n" +
+                       parsed.subject + ". " + traitsText + "\n\n" +
+                       "VISUAL STYLE & MEDIUM:\n" +
+                       "Fine-art photography render, 8K resolution, high-contrast monochrome depth with ultra-detailed textures. Rendered in Unreal Engine 5 style with Octane Render fidelity.\n\n" +
+                       "COMPOSITION & LIGHTING:\n" +
+                       "Cinematic studio volumetric lighting, soft rim highlights, deep pitch-black shadow contrast, shallow depth of field (85mm f/1.4 lens focus).\n\n" +
+                       "ATMOSPHERE & COLOR:\n" +
+                       "Pure black and white aesthetic, rich dynamic range, balanced tonal gradations, and clean noise-free backdrop.\n\n" +
+                       "ENGINE PARAMETERS:\n" +
+                       "--ar 16:9 --v 6.0 --style raw --quality 2 --stylize 250 --no blur, noise, low resolution, color distortion, artifacts, watermarks";
+            }
+
+            if (isVideoAudio) {
+                return "CONCEPT & DIRECTION:\n" +
+                       parsed.subject + "\n\n" +
+                       "CINEMATOGRAPHY & DYNAMICS:\n" +
+                       "Fluid camera tracking, 60fps high-bitrate rendering, smooth pan/tilt transitions, high visual depth and crisp subject focus.\n\n" +
+                       "ATMOSPHERE & SOUND DESIGN:\n" +
+                       "Immersive spatial acoustics, high dynamic range soundscape, synchronized rhythmic pacing, professional studio quality output.";
+            }
+
+            if (parsed.isCode) {
+                return "ROLE & SPECIALIZATION:\n" +
+                       "You are a Principal Software Engineer and System Architect.\n\n" +
+                       "TASK OBJECTIVE:\n" +
+                       "Build a production-ready, fully functional module for: " + parsed.subject + "\n\n" +
+                       "TECHNICAL REQUIREMENTS:\n" +
+                       "1. Write clean, modular, self-contained, and well-commented code.\n" +
+                       "2. Implement thorough error handling, responsive UI layout, and optimized performance.\n" +
+                       "3. Do not use placeholders or incomplete snippets. Provide complete runnable solutions.";
+            }
+
+            if (format === 'roleplay') {
+                return "ROLE & EXPERT PERSONA (" + engine + ")\n" +
+                       "==================================================\n" +
+                       "You are a world-class domain expert and senior consultant.\n\n" +
+                       "DIRECTIVE:\n" +
+                       "Provide an authoritative, deeply analyzed, and actionable solution focused on: " + parsed.subject + "\n\n" +
+                       "EXECUTIVE GUIDELINES:\n" +
+                       "1. Deliver immediate, high-value insights without conversational preamble.\n" +
+                       "2. Use structured headers, clear bullet points, and practical implementation examples.\n" +
+                       "3. Address potential challenges, best practices, and edge cases comprehensively.";
+            }
+
+            if (format === 'chain') {
+                return "SYSTEM PROMPT: CHAIN-OF-THOUGHT PROTOCOL (" + engine + ")\n" +
+                       "==================================================\n" +
+                       "OBJECTIVE: " + parsed.subject + "\n\n" +
+                       "Follow this step-by-step cognitive reasoning protocol:\n\n" +
+                       "PHASE 1: CONTEXT & INTENT DECONSTRUCTION\n" +
+                       "- Analyze core requirements, target goals, and constraints.\n\n" +
+                       "PHASE 2: STRUCTURAL ARCHITECTURE & DESIGN\n" +
+                       "- Formulate logical frameworks and step-by-step methodologies.\n\n" +
+                       "PHASE 3: OPTIMIZATION & VERIFICATION\n" +
+                       "- Refine accuracy, eliminate redundancies, and enhance clarity.\n\n" +
+                       "PHASE 4: DEFINITIVE OUTPUT\n" +
+                       "- Deliver the polished, production-ready final result.";
+            }
+
+            if (format === 'json') {
+                return "{\n" +
+                       "  \"target_engine\": \"" + engine + "\",\n" +
+                       "  \"persona\": \"Domain Expert & Technical Specialist\",\n" +
+                       "  \"core_objective\": \"" + escapeJsonString(parsed.subject) + "\",\n" +
+                       "  \"execution_parameters\": {\n" +
+                       "    \"output_quality\": \"production_grade\",\n" +
+                       "    \"depth_level\": \"comprehensive\",\n" +
+                       "    \"tone\": \"authoritative\",\n" +
+                       "    \"structure\": \"modular\"\n" +
+                       "  }\n" +
+                       "}";
+            }
+
+            if (format === 'markdown') {
+                return "# PROMPT SPECIFICATION SHEET\n" +
+                       "**Target Engine:** " + engine + "  \n\n" +
+                       "## 1. Core Objective\n" +
+                       parsed.subject + "\n\n" +
+                       "## 2. Technical Standards\n" +
+                       "- **Accuracy:** 100% verified and logically structured execution.\n" +
+                       "- **Clarity:** Structured markdown with clear headers and actionable points.\n" +
+                       "- **Completeness:** Comprehensive coverage with full detail.\n\n" +
+                       "## 3. Expected Deliverables\n" +
+                       "1. **Executive Summary**\n" +
+                       "2. **Detailed Deep-Dive & Strategy**\n" +
+                       "3. **Practical Implementation Steps**";
+            }
+
+            return "[MASTER SYSTEM PROMPT]\n" +
+                   "==================================================\n\n" +
+                   "OBJECTIVE:\n" +
+                   parsed.subject + "\n\n" +
+                   "EXECUTION REQUIREMENTS:\n" +
+                   "1. Deliver an authoritative, high-quality, and deeply structured solution.\n" +
+                   "2. Ensure response is organized with modular headers and concise explanations.\n" +
+                   "3. Provide concrete examples and actionable guidance with zero conversational filler.";
+        }
+
+        function copyGeneratedPrompt() {
+            const outputArea = document.getElementById('output-prompt');
+            if (!outputArea || !outputArea.value.trim()) {
+                showToast("Nothing to copy yet!", "fa-triangle-exclamation");
+                return;
+            }
+
+            try {
+                outputArea.select();
+                document.execCommand('copy');
+                const copyBtnText = document.getElementById('copy-btn-text');
+                if (copyBtnText) copyBtnText.innerText = "Copied!";
+                showToast("Copied to clipboard!");
+
+                setTimeout(function() {
+                    if (copyBtnText) copyBtnText.innerText = "Copy";
+                }, 2000);
+            } catch (err) {
+                showToast("Failed to copy text.", "fa-triangle-exclamation");
+            }
+        }
+
+        function toggleSpeechRecognition() {
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const micText = document.getElementById('mic-text');
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                showToast("Speech recognition is not supported in this browser.", "fa-triangle-exclamation");
+                return;
+            }
+
+            if (isRecording) {
+                if (recognition) recognition.stop();
+                isRecording = false;
+                if (micBtn) {
+                    micBtn.classList.remove('bg-red-600');
+                    micBtn.classList.add('bg-black');
+                }
+                if (micIcon) micIcon.className = "fa-solid fa-microphone text-orange-400";
+                if (micText) micText.innerText = "Voice Input";
+                showToast("Voice recording stopped.");
+            } else {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onstart = function() {
+                    isRecording = true;
+                    if (micBtn) {
+                        micBtn.classList.remove('bg-black');
+                        micBtn.classList.add('bg-red-600');
+                    }
+                    if (micIcon) micIcon.className = "fa-solid fa-circle-dot text-white animate-pulse";
+                    if (micText) micText.innerText = "Listening...";
+                    showToast("Listening... speak now.");
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    const userInput = document.getElementById('user-input');
+                    if (userInput) {
+                        userInput.value += (userInput.value ? ' ' : '') + transcript;
+                        document.getElementById('char-count').innerText = userInput.value.length + " chars";
+                    }
+                };
+
+                recognition.onerror = function() {
+                    showToast("Speech recognition error occurred.", "fa-triangle-exclamation");
+                };
+
+                recognition.onend = function() {
+                    isRecording = false;
+                    if (micBtn) {
+                        micBtn.classList.remove('bg-red-600');
+                        micBtn.classList.add('bg-black');
+                    }
+                    if (micIcon) micIcon.className = "fa-solid fa-microphone text-orange-400";
+                    if (micText) micText.innerText = "Voice Input";
+                };
+
+                recognition.start();
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const uploadStatus = document.getElementById('upload-status');
+            if (uploadStatus) {
+                uploadStatus.classList.remove('hidden');
+                uploadStatus.innerText = "Attached: " + file.name;
+            }
+
+            if (file.type.indexOf('text/') === 0 || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const userInput = document.getElementById('user-input');
+                    if (userInput) {
+                        userInput.value += (userInput.value ? '\n\n' : '') + "[File Content: " + file.name + "]\n" + e.target.result;
+                        document.getElementById('char-count').innerText = userInput.value.length + " chars";
+                    }
+                    showToast("File \"" + file.name + "\" loaded successfully.");
+                };
+                reader.readAsText(file);
+            } else {
+                showToast("Attached file \"" + file.name + "\".");
+            }
+        }
+
+        function saveToHistory(raw, generated, engine) {
+            const entry = {
+                id: Date.now(),
+                raw: raw,
+                generated: generated,
+                engine: engine,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            promptHistory.unshift(entry);
+            if (promptHistory.length > 10) promptHistory.pop();
+
+            try {
+                localStorage.setItem('orange_prompt_history', JSON.stringify(promptHistory));
+            } catch (e) {
+                console.warn("Could not save history to localStorage:", e);
+            }
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-container');
+            if (!container) return;
+
+            if (promptHistory.length === 0) {
+                container.innerHTML = '<p id="empty-history-text" class="text-xs text-orange-200/60 italic py-2">No previous prompts in this session yet.</p>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < promptHistory.length; i++) {
+                const item = promptHistory[i];
+                html += '<div class="p-3 bg-black/60 rounded-xl border border-white/10 flex flex-col gap-2 hover:border-white/30 transition-all">' +
+                    '<div class="flex items-center justify-between text-[11px] text-orange-200">' +
+                    '<span class="font-bold text-white">' + escapeHtml(item.engine) + '</span>' +
+                    '<span class="font-mono text-[10px] opacity-70">' + escapeHtml(item.timestamp) + '</span>' +
+                    '</div>' +
+                    '<p class="text-xs text-white line-clamp-1 font-mono">' + escapeHtml(item.raw) + '</p>' +
+                    '<div class="flex items-center gap-2 pt-1">' +
+                    '<button onclick="reuseHistoryPrompt(' + item.id + ')" class="px-2 py-1 rounded bg-white text-black hover:bg-orange-100 font-bold text-[10px] cursor-pointer">Load Raw</button>' +
+                    '<button onclick="copyHistoryResult(' + item.id + ')" class="px-2 py-1 rounded bg-black border border-white/20 text-white hover:border-white font-bold text-[10px] cursor-pointer">Copy Output</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function reuseHistoryPrompt(id) {
+            for (let i = 0; i < promptHistory.length; i++) {
+                if (promptHistory[i].id === id) {
+                    const userInput = document.getElementById('user-input');
+                    if (userInput) {
+                        userInput.value = promptHistory[i].raw;
+                        document.getElementById('char-count').innerText = promptHistory[i].raw.length + " chars";
+                    }
+                    showToast("Loaded into Raw Prompt!");
+                    break;
+                }
+            }
+        }
+
+        function copyHistoryResult(id) {
+            for (let i = 0; i < promptHistory.length; i++) {
+                if (promptHistory[i].id === id) {
+                    const temp = document.createElement('textarea');
+                    temp.value = promptHistory[i].generated;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                    showToast("History master prompt copied!");
+                    break;
+                }
+            }
+        }
+
+        function clearHistory() {
+            promptHistory = [];
+            try {
+                localStorage.removeItem('orange_prompt_history');
+            } catch (e) {}
+            renderHistory();
+            showToast("History cleared.");
+        }
+
+        function showToast(message, iconClass) {
+            if (!iconClass) iconClass = "fa-circle-check";
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (toastMessage) toastMessage.innerText = message;
+            if (toastIcon) toastIcon.className = "fa-solid " + iconClass + " text-orange-400 text-sm";
+
+            if (toast) {
+                toast.classList.remove('hidden');
+                toast.classList.add('toast-animate');
+
+                setTimeout(function() {
+                    toast.classList.add('hidden');
+                }, 3000);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeJsonString(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/\\/g, "\\\\")
+                .replace(/"/g, "\\\"")
+                .replace(/\n/g, "\\n")
+                .replace(/\r/g, "\\r")
+                .replace(/\t/g, "\\t");
+        }
+    </script>
+</body>
+</html>
